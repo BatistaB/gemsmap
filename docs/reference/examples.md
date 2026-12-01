@@ -58,3 +58,5 @@ Orth JD, Conrad TM, Na J, Lerman JA, Nam H, Feist AM, Palsson BØ (2011). A comp
 Monk JM, Lloyd CJ, Brunk E, *et al.* (2017). iML1515, a knowledgebase that computes *Escherichia coli* traits. *Nature Biotechnology* 35:904–908. [doi:10.1038/nbt.3956](https://doi.org/10.1038/nbt.3956)
 
 King ZA, Lu J, Dräger A, *et al.* (2016). BiGG Models: a platform for integrating, standardizing and sharing genome-scale models. *Nucleic Acids Research* 44:D515–D522. [doi:10.1093/nar/gkv1049](https://doi.org/10.1093/nar/gkv1049)
+
+Ardalani O, Pieters PA, Wu X, Zielinski DC, Ozdemir E, Dräger A, Nielsen LK, Palsson BO, Phaneuf PV (2026). BiGG 2026: an interoperable repository of genome-scale metabolic models with reconciled identifiers, explicit metabolite charge states, taxonomic collections, and integrated quality control and visualization. *Nucleic Acids Research*, gkag1224. [doi:10.1093/nar/gkag1224](https://doi.org/10.1093/nar/gkag1224)

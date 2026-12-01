@@ -198,7 +198,8 @@ GEMsMAP is released under the [MIT License](LICENSE).
 
 All simulations run in [COBRApy](https://opencobra.github.io/cobrapy/) (Ebrahim *et al.*, 2013, *BMC Systems
 Biology* 7:74). Identifier curation uses [MetaNetX/MNXref](https://www.metanetx.org) and, when installed locally,
-the universal tables of [BiGG Models](https://bigg.bio). GEMsMAP is an independent project and is not maintained
+the universal tables of [BiGG Models](https://bigg.bio) (Ardalani *et al.*, 2026, *Nucleic Acids Research*,
+[doi:10.1093/nar/gkag1224](https://doi.org/10.1093/nar/gkag1224)). GEMsMAP is an independent project and is not maintained
 or endorsed by the COBRApy, BiGG, MetaNetX or KEGG teams.
 
 The logo is a gem cut from a metabolic network, coloured like a flux map ([brand guide](docs/brand/README.md)).

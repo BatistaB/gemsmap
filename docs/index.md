@@ -106,6 +106,6 @@ The full list of planned work is on the [Roadmap](reference/roadmap.md).
 
 ## Acknowledgements
 
-GEMsMAP builds on open science software and data. All simulations run in [COBRApy](https://opencobra.github.io/cobrapy/) (Ebrahim *et al.*, 2013, *BMC Systems Biology* 7:74). Identifier curation uses [MetaNetX/MNXref](https://www.metanetx.org) and, when installed locally, the universal tables of [BiGG Models](https://bigg.bio). The examples in this documentation use the *E. coli* model [iML1515](reference/examples.md) from BiGG. GEMsMAP is an independent project and is not maintained or endorsed by the COBRApy, BiGG, MetaNetX or KEGG teams.
+GEMsMAP builds on open science software and data. All simulations run in [COBRApy](https://opencobra.github.io/cobrapy/) (Ebrahim *et al.*, 2013, *BMC Systems Biology* 7:74). Identifier curation uses [MetaNetX/MNXref](https://www.metanetx.org) and, when installed locally, the universal tables of [BiGG Models](https://bigg.bio) (Ardalani *et al.*, 2026, *Nucleic Acids Research*, [doi:10.1093/nar/gkag1224](https://doi.org/10.1093/nar/gkag1224)). The examples in this documentation use the *E. coli* model [iML1515](reference/examples.md) from BiGG. GEMsMAP is an independent project and is not maintained or endorsed by the COBRApy, BiGG, MetaNetX or KEGG teams.
 
 Using GEMsMAP in your work? See [How to cite](reference/how-to-cite.md). Curious how it all started? Read [the story of GEMsMAP](history.md).

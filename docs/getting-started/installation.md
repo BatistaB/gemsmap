@@ -317,7 +317,7 @@ Clearing the browser's data for that address removes the autosave and the COBRAG
 
 ## Optional: BiGG tables for templates
 
-The template identity tools and the metabolite analysis can use the universal metabolite and reaction tables of [BiGG Models](https://bigg.bio) as an offline knowledge base. Install them once (about 19 MB):
+The template identity tools and the metabolite analysis can use the universal metabolite and reaction tables of [BiGG Models](https://bigg.bio) ([Ardalani *et al.*, 2026](https://doi.org/10.1093/nar/gkag1224)) as an offline knowledge base. Install them once (about 19 MB):
 
 ```bash
 gemsmap bigg-data

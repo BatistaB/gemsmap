@@ -233,7 +233,8 @@ one piece; cofactors drawn beside an arrow keep following that arrow afterwards.
 
 ## BiGG data layer
 
-The universal metabolites and reactions of [BiGG Models](https://bigg.bio) are used as a local knowledge base for
+The universal metabolites and reactions of [BiGG Models](https://bigg.bio) (BiGG 2026: Ardalani *et al.*, *Nucleic Acids
+Research*, [doi:10.1093/nar/gkag1224](https://doi.org/10.1093/nar/gkag1224)) are used as a local knowledge base for
 building templates, so that a template carries the BiGG IDs that models downloaded from BiGG use. GEMsMAP does not
 talk to the BiGG API: the two published bulk tables are installed once.
 
