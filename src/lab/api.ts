@@ -4,7 +4,7 @@ import type {
 } from './types';
 import type { EditHistory, EditOp, EditReport, EditResponse, ExternalCompound, ValidationReport } from './editTypes';
 
-const BASE = (import.meta.env.VITE_COBRA_API as string | undefined) ?? '/api';
+const BASE = (import.meta.env?.VITE_COBRA_API as string | undefined) ?? '/api';
 
 export class ApiError extends Error {
   info: ApiErrorInfo;
@@ -20,7 +20,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     res = await fetch(BASE + path, init);
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw new ApiError({ title: 'Simulation cancelled', message: '', hints: [], status: 499, detail: { cancelled: true } });
-    throw new ApiError({ title: 'COBRApy backend unreachable', message: (e as Error).message, hints: ['Start GEMs MAP: run gemsmap in a terminal and keep it open', 'Development checkout: npm run backend (it listens on http://127.0.0.1:8765)'], status: 0 });
+    throw new ApiError({ title: 'COBRApy backend unreachable', message: (e as Error).message, hints: ['Start GEMsMAP: run gemsmap in a terminal and keep it open', 'Development checkout: npm run backend (it listens on http://127.0.0.1:8765)'], status: 0 });
   }
   if (!res.ok) {
     let info: ApiErrorInfo = { title: `Backend error ${res.status}`, message: res.statusText, hints: [], status: res.status };
@@ -93,7 +93,7 @@ export const api = {
   annotation: (id: string, full = true) => request<AnnotationState>(`/models/${id}/annotation${full ? '' : '?full=false'}`),
   analyzeAnnotation: (id: string, opts: { useNames: boolean; autoApply: boolean; fillFormulas: boolean }) =>
     request<AnnotationJob>(`/models/${id}/annotation/analyze`, json('POST', opts)),
-  applyAnnotation: (id: string, items: { id: string; mnx?: string; fillFormula?: boolean }[]) =>
+  applyAnnotation: (id: string, items: { id: string; mnx?: string; fillFormula?: boolean; like?: string }[]) =>
     request<{ curation: CurationSummary; metabolites: LabMetabolite[] }>(`/models/${id}/annotation/apply`, json('POST', { items })),
   rejectAnnotation: (id: string, ids: string[]) =>
     request<{ curation: CurationSummary; metabolites: LabMetabolite[] }>(`/models/${id}/annotation/reject`, json('POST', { ids })),

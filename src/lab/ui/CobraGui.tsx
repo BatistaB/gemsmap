@@ -17,6 +17,7 @@ import { Overview } from './Overview';
 import { Results } from './Results';
 import { Simulate } from './Simulate';
 import { ResizeHandle, usePanelWidth } from '../../ui/Resizer';
+import { WorkspaceLogo } from '../../ui/WorkspaceLogo';
 
 const SECTIONS: { id: LabSection; label: string; icon: string; key?: string }[] = [
   { id: 'overview', label: 'Overview', icon: 'file' },
@@ -106,19 +107,14 @@ function LabSidebar() {
 
 // ------------------------------------------------------------------ header (inside the shared top bar)
 
-/** COBRAGUI has its own logo (docs/brand/cobragui-logo.png), at the left of its header row. */
-function CobraGuiLogo() {
-  return <img className="cobragui-logo" src={`${import.meta.env.BASE_URL}brand/cobragui-logo.png`} alt="COBRAGUI" title="COBRAGUI — a graphical user interface for COBRApy: explore, edit and simulate the GEM" draggable={false} />;
-}
-
 export function LabHeader() {
   const model = useLab((s) => s.model);
   const running = useLab((s) => s.running);
   const method = useLab((s) => s.method);
-  if (!model) return <CobraGuiLogo />;
+  if (!model) return <WorkspaceLogo workspace="lab" />;
   return (
     <>
-      <CobraGuiLogo />
+      <WorkspaceLogo workspace="lab" />
       <div className="lab-header">
         <span className="lh-model" title={`${model.filename} · sha256 ${model.checksum.slice(0, 12)}`}><span className="muted">Model</span> <b>{model.name}</b></span>
         <StateSwitcher />
@@ -135,7 +131,7 @@ export function LabHeader() {
           ) : <Popover align="right" trigger={(o, t) => <button className={`btn primary small split ${o ? 'on' : ''}`} onClick={t}>▾</button>}>
             {(close) => (
               <div className="menu-list">
-                {(['fba', 'pfba', 'loopless', 'fva'] as Method[]).map((m) => (
+                {(['fba', 'pfba', 'loopless', 'fva', 'sampling'] as Method[]).map((m) => (
                   <button key={m} className={m === method ? 'on' : ''} onClick={() => { useLab.setState({ method: m }); lab.simulate(m); close(); }}>
                     <span>Run {METHOD_INFO[m].label}</span><span className="muted small">{METHOD_INFO[m].blurb}</span>
                   </button>
@@ -239,7 +235,7 @@ export function LabStatusBar() {
   const busy = useLab((s) => s.busy);
   return (
     <footer className="bottombar lab-status">
-      <span className={`be-dot ${backend.status}`} title={backend.status === 'online' ? `COBRApy ${backend.health?.cobraVersion} · solvers ${backend.health?.solvers.join(', ')}` : 'Backend offline — start GEMs MAP with the gemsmap command'} />
+      <span className={`be-dot ${backend.status}`} title={backend.status === 'online' ? `COBRApy ${backend.health?.cobraVersion} · solvers ${backend.health?.solvers.join(', ')}` : 'Backend offline — start GEMsMAP with the gemsmap command'} />
       <span className="small">{backend.status === 'online' ? `COBRApy ${backend.health?.cobraVersion} · ${backend.health?.defaultSolver}` : backend.status === 'checking' ? 'Connecting…' : <button className="link" onClick={() => lab.checkBackend()}>Backend offline — retry</button>}</span>
       {busy && <span className="small"><span className="spinner sm" /> {busy}</span>}
       {running && <span className="small"><span className="spinner sm" /> {running.stopping ? 'Stopping' : 'Running'} {METHOD_INFO[running.method].label}…{running.progress ? ` ${running.progress.done}/${running.progress.total}` : ''}
@@ -271,7 +267,7 @@ export function LabStatusBar() {
 export function diagnosticsText(): string {
   const h = useLab.getState().backend.health;
   return [
-    `GEMs MAP ${h?.version ?? 'unknown'}`,
+    `GEMsMAP ${h?.version ?? 'unknown'}`,
     `Python ${h?.python ?? '?'} on ${h?.platform ?? '?'}`,
     `COBRApy ${h?.cobraVersion ?? '?'}, solvers: ${h?.solvers.join(', ') ?? '?'} (default ${h?.defaultSolver ?? '?'})`,
     `Browser: ${navigator.userAgent}`,
@@ -287,10 +283,10 @@ function AboutPopover() {
     catch { setCopied(false); }
   };
   return (
-    <Popover align="right" trigger={(o, t) => <button className={`link small ${o ? 'on' : ''}`} onClick={t} title="Version and diagnostics">GEMs MAP {version}</button>}>
+    <Popover align="right" trigger={(o, t) => <button className={`link small ${o ? 'on' : ''}`} onClick={t} title="Version and diagnostics">GEMsMAP {version}</button>}>
       {() => (
         <div className="filters settings-pop">
-          <div className="f-title">GEMs MAP {version}</div>
+          <div className="f-title">GEMsMAP {version}</div>
           <div className="muted small">To report a problem, paste this block into your report. It lists versions only, no model or file names.</div>
           <textarea className="input mono small" readOnly rows={5} value={diagnosticsText()} onFocus={(e) => e.currentTarget.select()} />
           <div className="row gap"><button className="btn small" onClick={copy}>{copied ? 'Copied' : 'Copy diagnostics'}</button></div>

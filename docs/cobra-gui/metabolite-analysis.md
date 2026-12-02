@@ -1,6 +1,6 @@
 # Metabolite analysis
 
-A flux vector describes reactions. Many biological questions are about **metabolites**: where does the cell's pyruvate come from? What happens to acetyl-CoA when oxygen is removed? Answering that from a stoichiometric matrix with thousands of columns, or from a list of reaction IDs you would have to memorise, is slow and error-prone. GEMs MAP offers two complementary tools:
+A flux vector describes reactions. Many biological questions are about **metabolites**: where does the cell's pyruvate come from? What happens to acetyl-CoA when oxygen is removed? Answering that from a stoichiometric matrix with thousands of columns, or from a list of reaction IDs you would have to memorise, is slow and error-prone. GEMsMAP offers two complementary tools:
 
 | Tool | Where | Question it answers |
 | --- | --- | --- |
@@ -52,13 +52,13 @@ The inspector shows two different kinds of information side by side, and they an
 
 Neither number is a property of the living cell:
 
-- **Degree is not importance.** Many reactions per metabolite (high *degree*) is typical of cofactors and hubs such as ATP, NAD(H), H₂O or H⁺, which is why GEMs MAP hides them in the local network and on maps by default. A metabolite with few reactions can still be essential.
+- **Degree is not importance.** Many reactions per metabolite (high *degree*) is typical of cofactors and hubs such as ATP, NAD(H), H₂O or H⁺, which is why GEMsMAP hides them in the local network and on maps by default. A metabolite with few reactions can still be essential.
 - **Turnover is not concentration.** Fluxes are rates; constraint-based models contain no concentrations at all.
-- **Neither is essentiality.** Whether a metabolite or reaction is required for growth is a separate question; GEMs MAP does not test it (gene and reaction deletion analyses are [planned](../reference/roadmap.md)).
+- **Neither is essentiality.** Whether a metabolite or reaction is required for growth is a separate question; GEMsMAP does not test it (gene and reaction deletion analyses are [planned](../reference/roadmap.md)).
 
 ## Turnover: what it is and what it is not
 
-For metabolite \(i\) and flux vector \(v\), GEMs MAP reports
+For metabolite \(i\) and flux vector \(v\), GEMsMAP reports
 
 \[
 \text{turnover}_i = \tfrac{1}{2} \sum_j \left| S_{ij}\, v_j \right|
@@ -88,7 +88,7 @@ In this example the acetyl-CoA turnover rises from 10.296 to 18.262 mmol gDW⁻�
 The **Metabolite analysis** section answers a different question: *which chemical is each metabolite?* Model metabolites are identified by model-specific IDs (`pyr_c`, `cpd00020_c0`, `C00022[c]`) and by whatever cross-references their authors added. Missing or inconsistent cross-references make models hard to compare and templates hard to match.
 
 <figure class="gm-shot" markdown>
-[![The Metabolite analysis section for iML1515: options "Apply confident matches", "Fill missing formulas" and "Suggest by exact name"; a status bar reading 1,877 metabolites in 2.9 s with MetaNetX/MNXref and local BiGG tables; 1,577 metabolites curated with 4,645 added cross-references; tabs Needs review (300), Confident (1577), Unmapped (0), Curated (1577), All; and a table of metabolites with their proposed MetaNetX chemical.](../assets/images/cobra-gui-metabolite-analysis.png)](../assets/images/cobra-gui-metabolite-analysis.png)
+[![The Metabolite analysis section for iML1515: options "Apply confident matches", "Fill missing formulas" and "Suggest by exact name"; a status bar reading 1,877 metabolites analysed with MetaNetX/MNXref and local BiGG tables; 1,577 metabolites curated with 4,645 added cross-references; tabs Needs review (300), Confident (1577), Unmapped (0), Curated (1577), All; and a table of metabolites with their proposed MetaNetX chemical.](../assets/images/cobra-gui-metabolite-analysis.png)](../assets/images/cobra-gui-metabolite-analysis.png)
 <figcaption markdown="span">Metabolite analysis of iML1515: 1,577 metabolites matched confidently and curated automatically (+4,645 cross-references), 300 waiting for review, none unmapped. The selected case, `prbatp_c`, is left for review because its annotated identifiers point to three different MetaNetX chemicals; the panel lists every identifier and every candidate.</figcaption>
 </figure>
 
@@ -105,7 +105,15 @@ The **Metabolite analysis** section answers a different question: *which chemica
 
 Formulas are compared on heavy atoms only, because protonation states differ between databases. A candidate whose composition conflicts with the model formula is set aside, but still listed.
 
-**What is written.** With *Apply confident matches* on, confident matches add the missing cross-references to the metabolite annotation under COBRApy/identifiers.org keys (`metanetx.chemical`, `kegg.compound`, `chebi`, `bigg.metabolite`, `seed.compound`, `metacyc.compound`, `hmdb`, `inchikey`, …). With *Fill missing formulas* on, a formula and charge are added **only where the model has none**; these MetaNetX values are at pH 7.3. For *Review* cases you decide: accept a candidate or *Keep original*. Existing values are never removed or rewritten, every accepted match can be undone, and *Revert all* restores the original annotation.
+**What is written.** With *Apply confident matches* on, confident matches add the missing cross-references to the metabolite annotation under COBRApy/identifiers.org keys (`metanetx.chemical`, `kegg.compound`, `chebi`, `bigg.metabolite`, `seed.compound`, `metacyc.compound`, `hmdb`, `inchikey`, …). With *Fill missing formulas* on, a formula and charge are added **only where the model has none**; these MetaNetX values are at pH 7.3. For *Review* cases you decide: accept a candidate or *Keep original*. Existing values are never removed or rewritten, every accepted match can be undone, and *Revert all* restores the original annotation. Click a column title to sort the table; click again to reverse, and a third time for the original order.
+
+**The same compound in other compartments.** `pyr_c`, `pyr_m` and `pyr_e` are three metabolites of the model but one chemical, so a decision about the identity of one of them is meant for all of them. GEMsMAP recognises these siblings conservatively:
+
+- the same ID once the compartment part is removed (`pyr_c`, `M_pyr_c`, `pyr[c]`, ModelSEED `cpd00020_c0`) **and** a compatible name;
+- for numbered IDs without a compartment part (yeast-GEM `s_1399`, `s_1401`), the same name without its compartment tag ("pyruvate [cytoplasm]");
+- never two siblings in one compartment: if two metabolites of one compartment look the same, no group is formed.
+
+The *Comp.* column shows siblings as `c +2` (hover for their IDs). When you select a metabolite, the panel lists *Same compound in other compartments* with a checkbox for each. *Apply*, *Keep original* and *Undo* act on the selected metabolite and every checked sibling, and the buttons show how many, for example *Apply MNXM23 (+2)*. A sibling whose own identifiers point to another chemical, or that is already curated as another one, starts unchecked and shows why (⚠).
 
 **Where it goes.** Accepted matches form a **curation layer** stored next to the model in the backend cache and re-applied whenever the model is loaded. *Export curated model* (or *Save as model*) writes them into a new file, as SBML MIRIAM annotations, with a provenance note. The imported file is unchanged. MetaNetX answers are cached locally for 90 days, so only the first analysis of a model needs the internet. For iML1515 the first analysis took about 35 seconds while preparing these pages; repeating it took about 3 seconds.
 

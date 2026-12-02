@@ -19,7 +19,7 @@ Two simpler mechanisms also exist in the Map Builder: **Save as template** on a 
 
 <span class="gm-badge planned">Not implemented — vision</span>
 
-The long-term aim is a **searchable, versioned library of pathway layouts** that scientists create, review and reuse, so that a well-drawn pathway does not have to be redrawn for every model, organism and paper. Nothing below exists yet; there is no upload, publishing, moderation or synchronisation in GEMs MAP today.
+The long-term aim is a **searchable, versioned library of pathway layouts** that scientists create, review and reuse, so that a well-drawn pathway does not have to be redrawn for every model, organism and paper. Nothing below exists yet; there is no upload, publishing, moderation or synchronisation in GEMsMAP today.
 
 What such a library would need, building on what the file format already records:
 
@@ -36,5 +36,5 @@ What such a library would need, building on what the file format already records
 The template library in the application is already a list of files with a provenance kind, so a remote source could be added later without changing how templates are mapped.
 
 <div class="gm-next" markdown>
-**Next:** [AI-assisted templates](ai-assisted-templates.md).
+**Next:** [Templates drafted with an LLM](ai-assisted-templates.md).
 </div>

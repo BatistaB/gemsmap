@@ -1,4 +1,4 @@
-/* GEMs MAP documentation theme — colours from docs/brand/README.md (ink, the logo's blue and red edges). */
+/* GEMsMAP documentation theme — colours from docs/brand/README.md (ink, the logo's blue and red edges). */
 @import url("https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;800&display=swap");
 
 :root,
@@ -90,6 +90,16 @@
   display: block;
   max-width: min(16rem, 70%);
   margin: 0 0 1rem;
+}
+/* the stacked Templates logo is nearly square: narrower, so it is as tall as the others */
+.md-typeset .gm-section-logo.gm-stacked {
+  max-width: min(8.5rem, 40%);
+}
+/* home page cards: the workspace logos at one height */
+.md-typeset .gm-card-logo {
+  height: 3.2rem;
+  width: auto;
+  margin: 0.15rem 0 0.1rem;
 }
 .md-typeset h1.gm-hero__tagline {
   font-family: "Roboto Slab", Georgia, serif;
