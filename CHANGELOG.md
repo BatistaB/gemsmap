@@ -5,9 +5,25 @@ versioning: [SemVer](https://semver.org/), written the Python way for the packag
 
 ## [Unreleased]
 
+### Added
+- **README: test dataset.** *Test dataset: check that it works* gives a public input (E. coli iJO1366 from BiGG,
+  with its SHA-256, or the bundled example), the steps, and the expected output: growth rates 0.982372 and
+  0.241502 h⁻¹ (pFBA with and without oxygen), the comparison and the exported files and their columns.
+
 ### Changed
 - The Zenodo DOIs are in *How to cite*, the FAQ, the README and `CITATION.cff`: GEMsMAP 0.3.0 is
   doi:10.5281/zenodo.24383709; all versions (concept DOI) doi:10.5281/zenodo.24383708.
+
+### Fixed
+- **Models with an unbounded uptake** (an infinite bound in the file, e.g. SBML `-INF`) could not be imported
+  (*Unexpected backend error: … not JSON compliant: inf*); the model summary now sends it as `null`, like the rest
+  of the API.
+- **Comparisons now report a medium difference between an unbounded uptake and no uptake.** Both used to arrive as
+  "no value", so *Configuration differences* showed nothing for, e.g., O₂ ∞ → 0; it now shows `∞ → 0`. A result's
+  *How was this generated?* now counts and lists unbounded uptakes (shown as ∞) instead of leaving them out, and
+  the Medium table's *Model file* column shows and sorts an unbounded uptake as ∞ instead of "—".
+- Narrow side panels: long words in the template list wrap instead of running over the coverage badge, and a
+  panel the user closes while the window is narrow is no longer reopened when the window widens.
 
 ## [0.3.0] — 2026-11-19
 
@@ -96,15 +112,6 @@ call it a beta). Everything below was added since 0.3.0b1.
 
 ### Fixed
 - The narrow-window rules for the side panels never applied (the remembered panel width always won).
-- **Models with an unbounded uptake** (an infinite bound in the file, e.g. SBML `-INF`) could not be imported
-  (*Unexpected backend error: … not JSON compliant: inf*); the model summary now sends it as `null`, like the rest
-  of the API.
-- **Comparisons now report a medium difference between an unbounded uptake and no uptake.** Both used to arrive as
-  "no value", so *Configuration differences* showed nothing for, e.g., O₂ ∞ → 0; it now shows `∞ → 0`. A result's
-  *How was this generated?* now counts and lists unbounded uptakes (shown as ∞) instead of leaving them out, and
-  the Medium table's *Model file* column shows and sorts an unbounded uptake as ∞ instead of "—".
-- Narrow side panels: long words in the template list wrap instead of running over the coverage badge, and a
-  panel the user closes while the window is narrow is no longer reopened when the window widens.
 
 ## [0.3.0b1] — 2026-10-13
 
