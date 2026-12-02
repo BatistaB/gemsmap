@@ -121,6 +121,50 @@ To see a finished map first, choose **File → Open example** for the central ca
 The [quick-start tutorial](https://gemsmap.readthedocs.io/en/latest/tutorials/quick-start/) walks through all of this with *E. coli* iJO1366 in
 about 45 minutes.
 
+## Test dataset: check that it works
+
+A short, fully specified run with a public model. It takes about 5 minutes and tells you whether your installation
+reproduces the published numbers.
+
+**Input**
+
+| | |
+|---|---|
+| Model | *Escherichia coli* K-12 MG1655 **iJO1366** (Orth *et al.*, 2011), COBRA JSON from BiGG Models: [bigg.bio/models/iJO1366](https://bigg.bio/models/iJO1366), direct file `http://bigg.ucsd.edu/static/models/iJO1366.json` (2.8 MB, SHA-256 `9376a93f62ad430719f23e612154dd94c67e0d7c9545ed9d17a4d0c347672313`). Without a download: the start screen's example *E. coli iJO1366*, bundled with COBRApy, gives the same results. |
+| Size | 2,583 reactions, 1,805 metabolites, 1,367 genes |
+| Objective | maximise `BIOMASS_Ec_iJO1366_core_53p95M` (from the file) |
+| Conditions | A: the medium of the file (glucose ≤ 10 mmol gDW⁻¹ h⁻¹, aerobic). B: the same, with oxygen uptake `EX_o2_e` set to 0 |
+
+**Steps**
+
+1. Start GEMsMAP (`gemsmap`) and drop `iJO1366.json` on the window (or click the iJO1366 example).
+2. **Simulation** → **pFBA** → **Run pFBA**. Rename the result `run_o2`.
+3. **Medium**: set the *Max uptake* of O2 (`EX_o2_e`) to `0`, then run pFBA again and rename the result `run_wo2`.
+4. **Compare**: A = `run_o2`, B = `run_wo2`, then **Compare**.
+5. **Results** → *Export* → CSV (fluxes) and JSON; optionally **Visualize comparison** and export the map as SVG.
+
+**Expected output**
+
+| Output | Expected value |
+|---|---|
+| `run_o2`: status, growth rate (objective) | Optimal, **0.982372 h⁻¹** |
+| `run_wo2`: status, growth rate | Optimal, **0.241502 h⁻¹** |
+| Comparison, *Configuration differences* | only the medium: `EX_o2_e` max uptake 1000 → 0 |
+| Comparison, categories (zero threshold 10⁻⁹) | about 400 *changed*, about 25–30 *activated from zero*, about 25 *inactivated to zero*, about 14 *direction reversal* |
+| `run_o2_fluxes.csv` | header lines starting with `#` (model file and checksum, state, method, solver, status, objective and its value, time, COBRApy version), then columns `reaction,flux` (mmol gDW⁻¹ h⁻¹), one row per reaction |
+| `run_o2.json` | the full result with provenance (model checksum, state, medium, bounds, parameters, solver, status, fluxes); it can be imported again in *Results → Import* |
+
+Growth rates are reproducible to the digits shown. Individual fluxes and the category counts can differ slightly
+between runs or solvers, because a model usually has many equally optimal flux distributions and pFBA returns one of
+them. Reference values come from COBRApy 0.32.1 with GLPK, and are recorded in
+[About the examples](https://gemsmap.readthedocs.io/en/latest/reference/examples/). The
+[quick-start tutorial](https://gemsmap.readthedocs.io/en/latest/tutorials/quick-start/) goes through the same run with screenshots.
+
+Map Builder data: small flux tables in the formats the Map Builder reads are in
+[`public/examples/`](public/examples/) (`pfba_4conditions.csv`: columns `reaction` + one column per condition;
+`fva_2conditions.csv`: `<condition>_min` / `<condition>_max`; `timecourse.csv`). They belong to the built-in central
+carbon demo (**File → Open example**).
+
 ## Scientific principles
 
 GEMsMAP aims to make results easy to read without changing what they mean:
