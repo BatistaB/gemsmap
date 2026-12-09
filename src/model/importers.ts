@@ -13,6 +13,25 @@ function genesFromRule(rule: string | undefined): string[] {
 }
 
 /** COBRApy / BiGG / Escher-model JSON. */
+
+/**
+ * Compartment names as plain strings. COBRApy writes `{ "c": "cytosol" }`, but pyTFA and other
+ * thermodynamic exports write an object per compartment (`{ symbol, name, pH, ... }`); take its
+ * name/symbol and ignore the rest, so downstream code always gets a string.
+ */
+function compartmentNames(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'string') out[id] = v;
+    else if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      const n = typeof o.name === 'string' ? o.name : typeof o.symbol === 'string' ? o.symbol : '';
+      out[id] = n;
+    } else out[id] = v == null ? '' : String(v);
+  }
+  return out;
+}
 export function parseCobraJson(text: string): MetabolicModel {
   const j = JSON.parse(text);
   if (!Array.isArray(j.metabolites) || !Array.isArray(j.reactions)) {
@@ -58,7 +77,7 @@ export function parseCobraJson(text: string): MetabolicModel {
   }
   const genes: Record<ID, Gene> = {};
   for (const g of j.genes || []) genes[g.id] = { id: g.id, name: g.name };
-  const compartments: Record<string, string> = { ...(j.compartments || {}) };
+  const compartments: Record<string, string> = compartmentNames(j.compartments);
   for (const m of Object.values(metabolites)) {
     if (!compartments[m.compartment]) compartments[m.compartment] = DEFAULT_COMPARTMENTS[m.compartment] ?? m.compartment;
   }

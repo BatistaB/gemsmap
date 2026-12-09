@@ -69,10 +69,22 @@ export interface ModelContext {
 }
 
 /** Canonical compartment of one model compartment. `p` is periplasm in bacteria but peroxisome in many fungal/plant GEMs. */
+/** A compartment name/id as text. Some exports (pyTFA) store an object per compartment, so never assume a string. */
+export function compartmentText(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    if (typeof o.name === 'string') return o.name;
+    if (typeof o.symbol === 'string') return o.symbol;
+    return '';
+  }
+  return v == null ? '' : String(v);
+}
+
 export function classifyCompartment(id: string, name: string, eukaryoticHint: boolean): Omit<CompartmentInfo, 'id' | 'name'> {
-  const nm = (name || '').toLowerCase().trim();
+  const nm = compartmentText(name).toLowerCase().trim();
   for (const [re, c] of BY_NAME) if (nm && re.test(nm)) return { canonical: c, source: 'name' };
-  const key = id.toLowerCase().replace(/^c_/, '').replace(/\d+$/, '');
+  const key = compartmentText(id).toLowerCase().replace(/^c_/, '').replace(/\d+$/, '');
   if (key === 'p') return { canonical: eukaryoticHint ? 'PEROXISOME' : 'PERIPLASM', source: 'context' };
   if (BY_ID[key]) return { canonical: BY_ID[key], source: 'id' };
   for (const [re, c] of BY_NAME) if (re.test(key)) return { canonical: c, source: 'id' };
@@ -83,7 +95,10 @@ export function classifyCompartment(id: string, name: string, eukaryoticHint: bo
 export function buildCompartmentRegistry(model: MetabolicModel): Map<string, CompartmentInfo> {
   const ids = new Set(Object.keys(model.compartments));
   for (const m of Object.values(model.metabolites)) ids.add(m.compartment);
-  const first = [...ids].map((id) => ({ id, name: model.compartments[id] ?? '', ...classifyCompartment(id, model.compartments[id] ?? '', false) }));
+  const first = [...ids].map((id) => {
+    const name = compartmentText(model.compartments[id]);
+    return { id, name, ...classifyCompartment(id, name, false) };
+  });
   const euk = first.some((c) => EUKARYOTIC.has(c.canonical));
   const reg = new Map<string, CompartmentInfo>();
   for (const c of first) reg.set(c.id, c.source === 'context' ? { ...c, ...classifyCompartment(c.id, c.name, euk) } : c);

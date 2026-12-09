@@ -9,7 +9,7 @@ import { validateModel } from '../model/importers';
 import type { ID, MetabolicModel, ValidationIssue } from '../model/types';
 import { autoBind, bindReactionGlyph, loadUserTemplates, saveUserTemplates, templateFromSelection, type MapTemplate } from '../templates/templates';
 import { addPathwayToDoc, remapDocTemplates, specById } from '../templates/instantiate';
-import type { CanonicalCompartment } from '../templates/mapping/compartments';
+import { compartmentText, type CanonicalCompartment } from '../templates/mapping/compartments';
 import type { TemplateMapping } from '../templates/mapping/engine';
 import { indexModel } from '../templates/mapping/modelIndex';
 import { loadProfile, mergeProfileIntoStorage, saveProfile, withEntry, withoutEntry } from '../templates/mapping/profile';
@@ -25,6 +25,16 @@ import type {
 import { groupMembers, nodesInBox } from '../viz/geometry';
 import { collapseGlyphs, expandCollapsed, glyphsBetween } from './collapse';
 import { docBounds, emptyDoc, emptyProject, plotAnchorApprox, PROJECT_FORMAT, uid, type ProjectFile, type SavedView } from './project';
+
+/** Older sessions (and pyTFA exports read before the importer fix) can hold an object per compartment; keep names as text. */
+function healCompartments(m: MetabolicModel): MetabolicModel {
+  const raw = m.compartments as unknown as Record<string, unknown>;
+  if (!raw || Object.values(raw).every((v) => typeof v === 'string')) return m;
+  const compartments: Record<string, string> = {};
+  for (const [id, v] of Object.entries(raw)) compartments[id] = compartmentText(v);
+  return { ...m, compartments };
+}
+
 
 export type SelKind = 'node' | 'reaction' | 'plot' | 'text' | 'group' | 'legend';
 export type SelKey = string; // `${SelKind}:${id}`
@@ -1090,7 +1100,7 @@ function createActions(set: Set, get: Get) {
         ...base, ...p,
         style: { ...base.style, ...p.style }, canvas: { ...base.canvas, ...p.canvas }, animation: { ...base.animation, ...p.animation, playing: false },
         doc: { ...base.doc, ...p.doc },
-        model: p.model ? withFamilyParents(p.model) : null,
+        model: p.model ? withFamilyParents(healCompartments(p.model)) : null,
         selection: [], past: [], future: [], dialog: null, design: null,
         validation: p.model ? validateModel(p.model) : [],
       });
