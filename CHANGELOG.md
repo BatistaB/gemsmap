@@ -19,6 +19,14 @@ versioning: [SemVer](https://semver.org/), written the Python way for the packag
   doi:10.5281/zenodo.24383709; all versions (concept DOI) doi:10.5281/zenodo.24383708.
 
 ### Fixed
+- **Models written by other tools than COBRApy** (thermodynamic models from pyTFA, enzyme-constrained models,
+  MATLAB exports) could crash COBRAGUI and the Map Builder. A COBRA JSON file written by pyTFA holds an object per
+  compartment (`{symbol, name, pH, ionicStr, membranePot}`) where COBRApy holds a plain name, and COBRApy passes it
+  through untouched: opening a metabolite then failed with *Objects are not valid as a React child*, and mapping a
+  model onto a map with *(t || "").toLowerCase is not a function*. Compartment names are now kept as text wherever
+  they are read, including in sessions saved before this. More generally, the COBRA JSON importer no longer trusts
+  a field's type: names, subsystems and gene rules become text (a MATLAB cell array joins with `; `), and bounds
+  and stoichiometric coefficients become finite numbers or fall back to the COBRA defaults.
 - A manual colour or width range set for absolute values is no longer applied to Δ, fold change and log₂ fold change;
   each comparison mode keeps its own range. Sending another COBRAGUI result of the same kind keeps the chosen range.
 - **Models with an unbounded uptake** (an infinite bound in the file, e.g. SBML `-INF`) could not be imported
