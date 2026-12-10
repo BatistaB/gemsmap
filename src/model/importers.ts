@@ -15,6 +15,29 @@ function genesFromRule(rule: string | undefined): string[] {
 /** COBRApy / BiGG / Escher-model JSON. */
 
 /**
+ * A model field as text. COBRA JSON is written by many tools (ecGEM splitters, pyTFA, GECKO, MATLAB
+ * exports) and a field COBRApy keeps as a string can arrive as a number, a list or an object. Keep
+ * text as text, so nothing downstream calls a string method on an object or renders one.
+ */
+function asText(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (Array.isArray(v)) return v.map(asText).filter(Boolean).join('; ');
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    for (const k of ['name', 'symbol', 'id', 'value']) if (typeof o[k] === 'string') return o[k] as string;
+    return '';
+  }
+  return '';
+}
+
+/** A bound or coefficient as a finite number; `fallback` when the file gives something else. */
+function asNum(v: unknown, fallback: number): number {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/**
  * Compartment names as plain strings. COBRApy writes `{ "c": "cytosol" }`, but pyTFA and other
  * thermodynamic exports write an object per compartment (`{ symbol, name, pH, ... }`); take its
  * name/symbol and ignore the rest, so downstream code always gets a string.
@@ -50,38 +73,38 @@ export function parseCobraJson(text: string): MetabolicModel {
     const m = { ...m0, id: fix(m0.id) };
     metabolites[m.id] = {
       id: m.id,
-      name: m.name || m.id,
-      formula: m.formula || undefined,
+      name: asText(m.name) || m.id,
+      formula: asText(m.formula) || undefined,
       charge: typeof m.charge === 'number' ? m.charge : undefined,
-      compartment: m.compartment || (m.id.match(/_([a-z][a-z0-9]?)$/)?.[1] ?? 'c'),
+      compartment: asText(m.compartment) || (m.id.match(/_([a-z][a-z0-9]?)$/)?.[1] ?? 'c'),
       annotation: m.annotation,
     };
   }
   const reactions: Record<ID, Reaction> = {};
   for (const r0 of j.reactions) {
     const r = { ...r0, id: fix(r0.id) };
-    const lb = r.lower_bound ?? -1000;
-    const ub = r.upper_bound ?? 1000;
+    const lb = asNum(r.lower_bound, -1000);
+    const ub = asNum(r.upper_bound, 1000);
     reactions[r.id] = {
       id: r.id,
-      name: r.name || r.id,
-      stoichiometry: Object.fromEntries(Object.entries(r.metabolites || {}).map(([k, v]) => [fix(k), v as number])),
+      name: asText(r.name) || r.id,
+      stoichiometry: Object.fromEntries(Object.entries(r.metabolites || {}).map(([k, v]) => [fix(k), asNum(v, 0)])),
       reversible: lb < 0 && ub > 0,
       lowerBound: lb,
       upperBound: ub,
-      subsystem: r.subsystem || undefined,
-      gpr: r.gene_reaction_rule || undefined,
-      genes: genesFromRule(r.gene_reaction_rule),
+      subsystem: asText(r.subsystem) || undefined,
+      gpr: asText(r.gene_reaction_rule) || undefined,
+      genes: genesFromRule(asText(r.gene_reaction_rule)),
       ec: r.annotation?.['ec-code'] ? [].concat(r.annotation['ec-code']) : undefined,
     };
   }
   const genes: Record<ID, Gene> = {};
-  for (const g of j.genes || []) genes[g.id] = { id: g.id, name: g.name };
+  for (const g of j.genes || []) genes[g.id] = { id: g.id, name: asText(g.name) || undefined };
   const compartments: Record<string, string> = compartmentNames(j.compartments);
   for (const m of Object.values(metabolites)) {
     if (!compartments[m.compartment]) compartments[m.compartment] = DEFAULT_COMPARTMENTS[m.compartment] ?? m.compartment;
   }
-  return { id: j.id || 'model', name: j.name || j.id || 'Imported model', metabolites, reactions, genes, compartments, source: 'cobra-json' };
+  return { id: asText(j.id) || 'model', name: asText(j.name) || asText(j.id) || 'Imported model', metabolites, reactions, genes, compartments, source: 'cobra-json' };
 }
 
 /** SBML level 2/3 with optional fbc package (bounds, gene products). */

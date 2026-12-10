@@ -19,6 +19,24 @@ import type {
   SortSpec, StateConfig, StateSpec, TurnoverExplanation,
 } from './types';
 
+/**
+ * Compartment names as text. COBRApy keeps a string per compartment, but a model written by pyTFA
+ * carries an object ({symbol, name, pH, ...}) that COBRApy passes through; rendering it as a React
+ * child throws. The backend normalizes this too — this guards sessions stored before that fix.
+ */
+function withTextCompartments(m: LabModel): LabModel {
+  const raw = m.compartments as unknown as Record<string, unknown>;
+  if (!raw || Object.values(raw).every((v) => typeof v === 'string')) return m;
+  const compartments: Record<string, string> = {};
+  for (const [id, v] of Object.entries(raw)) {
+    const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+    const name = typeof v === 'string' ? v : typeof o?.name === 'string' ? o.name : typeof o?.symbol === 'string' ? o.symbol : '';
+    compartments[id] = name || id;
+  }
+  return { ...m, compartments };
+}
+
+
 export interface LogEntry { time: number; level: 'info' | 'warn' | 'error'; text: string }
 
 export type LabDialog =
@@ -383,7 +401,8 @@ export const lab = {
     }
   },
 
-  async setModel(model: LabModel, restored = false, gen = ++loadGen) {
+  async setModel(model0: LabModel, restored = false, gen = ++loadGen) {
+    const model = withTextCompartments(model0);
     const index = buildIndex(model);
     const searchIndex = new SearchIndex(model, index);
     const saved = await idbGet<Session>(`session:${model.checksum}`);

@@ -238,11 +238,26 @@ def search_index(entry: registry.ModelEntry) -> SearchIndex:
     return entry.search
 
 
+def compartment_name(value: object, fallback: str) -> str:
+    """A compartment name as text. COBRApy keeps a string, but a model written by pyTFA (and other
+    thermodynamic tools) carries an object per compartment ({symbol, name, pH, ...}) that COBRApy
+    passes through untouched; take its name or symbol and drop the rest."""
+    if isinstance(value, str):
+        return value or fallback
+    if isinstance(value, dict):
+        for key in ("name", "symbol", "id"):
+            v = value.get(key)
+            if isinstance(v, str) and v:
+                return v
+        return fallback
+    return str(value) if value is not None else fallback
+
+
 def known_compartments(model: cobra.Model) -> dict[str, str]:
     """Compartments with metabolites plus compartments only named in the model (created explicitly)."""
-    out = {k: (v or k) for k, v in (getattr(model, "_compartments", None) or {}).items()}
+    out = {k: compartment_name(v, k) for k, v in (getattr(model, "_compartments", None) or {}).items()}
     for k, v in model.compartments.items():
-        out[k] = v or out.get(k) or k
+        out[k] = compartment_name(v, out.get(k) or k)
     return out
 
 
