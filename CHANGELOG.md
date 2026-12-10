@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/), written the Python way for the packag
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-10
+
+App update for users of 0.3.0: a range control for map scales and fixes for models written by other tools and
+for unbounded uptakes. The article version stays 0.3.0 (Zenodo DOI unchanged).
+
 ### Added
 - **Choose the minimum and maximum of each scale from the legend**: select the legend and edit *Value ranges* (arrow
   colour and width, node size and colour), or use the same fields in *Data → Map data → visual*. Values beyond the
@@ -421,6 +426,7 @@ First beta, and the first public version: installable with `pip install gemsmap`
   width / colour / size mappings, condition comparison and animation, linked mini-plots, legend,
   SVG / PNG / PDF export, `.metmap` projects with autosave.
 
-[Unreleased]: https://github.com/BatistaB/gemsmap/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/BatistaB/gemsmap/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/BatistaB/gemsmap/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BatistaB/gemsmap/compare/v0.3.0b1...v0.3.0
 [0.3.0b1]: https://github.com/BatistaB/gemsmap/releases/tag/v0.3.0b1
