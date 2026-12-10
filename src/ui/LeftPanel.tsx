@@ -12,6 +12,7 @@ import { PALETTES } from '../viz/palettes';
 import type { NodeProperty, ReactionProperty, ScaleType } from '../viz/types';
 import { Icon } from './icons';
 import { fetchPublic, openFile } from './files';
+import { MappingRanges } from './RangeEditor';
 import { ResizeHandle, usePanelWidth } from './Resizer';
 import { useCollapsibleSections } from './Collapsible';
 import { rem } from './uiScale';
@@ -266,6 +267,7 @@ function DataTab() {
   const mappings = useStore((s) => s.mappings);
   const savedViews = useStore((s) => s.savedViews);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const [advOpen, setAdvOpen] = useState<string | null>(null);
   const [dragCond, setDragCond] = useState<{ id: string; over: number } | null>(null);
   const a = A();
   return (
@@ -322,7 +324,7 @@ function DataTab() {
               <div key={m.id} className={`mapping ${m.enabled ? '' : 'off'}`}>
                 <div className="row gap">
                   <input type="checkbox" checked={m.enabled} onChange={(e) => a.updateMapping(m.id, { enabled: e.target.checked })} />
-                  <select className="input tiny grow" value={m.datasetId} onChange={(e) => { const d = datasets.find((x) => x.id === e.target.value)!; a.updateMapping(m.id, { datasetId: d.id, target: d.target, property: d.target === m.target ? m.property : d.target === 'reaction' ? 'width' : 'radius' }); }}>
+                  <select className="input tiny grow" value={m.datasetId} onChange={(e) => { const d = datasets.find((x) => x.id === e.target.value)!; a.updateMapping(m.id, { datasetId: d.id, domain: undefined, compareDomains: undefined, target: d.target, property: d.target === m.target ? m.property : d.target === 'reaction' ? 'width' : 'radius' }); }}>
                     {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                   <span className="muted">→</span>
@@ -331,8 +333,8 @@ function DataTab() {
                   </select>
                   <button className="icon-btn" onClick={() => a.removeMapping(m.id)}><Icon name="x" size={12} /></button>
                 </div>
-                <details className="adv">
-                  <summary>Scale: {m.scale}{m.palette ? ` · ${m.palette}` : ''}{m.domain ? ` · [${fmt(m.domain[0])}, ${fmt(m.domain[1])}]` : ''}</summary>
+                <details className="adv" open={advOpen === m.id}>
+                  <summary onClick={(e) => { e.preventDefault(); setAdvOpen(advOpen === m.id ? null : m.id); }}>Scale: {m.scale}{m.palette ? ` · ${m.palette}` : ''}{m.domain ? ` · [${fmt(m.domain[0])}, ${fmt(m.domain[1])}]` : ''}</summary>
                   <div className="row gap wrap">
                     <select className="input tiny" value={m.scale} onChange={(e) => a.updateMapping(m.id, { scale: e.target.value as ScaleType })}>
                       {(['linear', 'sqrt', 'log', 'percentile'] as ScaleType[]).map((s) => <option key={s}>{s}</option>)}
@@ -346,10 +348,8 @@ function DataTab() {
                         {PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}{p.kind === 'diverging' ? ' (div)' : ''}</option>)}
                       </select>
                     )}
-                    <label className="small">min <input className="input tiny num" type="number" value={m.domain?.[0] ?? ''} onChange={(e) => a.updateMapping(m.id, { domain: e.target.value === '' ? undefined : [+e.target.value, m.domain?.[1] ?? 10] })} /></label>
-                    <label className="small">max <input className="input tiny num" type="number" value={m.domain?.[1] ?? ''} onChange={(e) => a.updateMapping(m.id, { domain: e.target.value === '' ? undefined : [m.domain?.[0] ?? 0, +e.target.value] })} /></label>
                   </div>
-                  {ds && <div className="muted small">Domain is computed over all conditions so switching condition never rescales.</div>}
+                  {ds && m.enabled && advOpen === m.id && <MappingRanges only={m.id} />}
                 </details>
               </div>
             );

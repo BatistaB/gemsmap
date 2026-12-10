@@ -6,6 +6,10 @@ versioning: [SemVer](https://semver.org/), written the Python way for the packag
 ## [Unreleased]
 
 ### Added
+- **Choose the minimum and maximum of each scale from the legend**: select the legend and edit *Value ranges* (arrow
+  colour and width, node size and colour), or use the same fields in *Data → Map data → visual*. Values beyond the
+  range take the colour or size of its nearest end, which the legend marks with ≤ / ≥; the extent of the data stays
+  visible and *Auto* restores it. Signed scales can have a different limit on each side, with zero in the middle colour.
 - **README: test dataset.** *Test dataset: check that it works* gives a public input (E. coli iJO1366 from BiGG,
   with its SHA-256, or the bundled example), the steps, and the expected output: growth rates 0.982372 and
   0.241502 h⁻¹ (pFBA with and without oxygen), the comparison and the exported files and their columns.
@@ -15,6 +19,8 @@ versioning: [SemVer](https://semver.org/), written the Python way for the packag
   doi:10.5281/zenodo.24383709; all versions (concept DOI) doi:10.5281/zenodo.24383708.
 
 ### Fixed
+- A manual colour or width range set for absolute values is no longer applied to Δ, fold change and log₂ fold change;
+  each comparison mode keeps its own range. Sending another COBRAGUI result of the same kind keeps the chosen range.
 - **Models with an unbounded uptake** (an infinite bound in the file, e.g. SBML `-INF`) could not be imported
   (*Unexpected backend error: … not JSON compliant: inf*); the model summary now sends it as `null`, like the rest
   of the API.

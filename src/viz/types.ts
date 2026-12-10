@@ -226,6 +226,11 @@ export interface VisualizationMapping {
   magnitude: boolean;
   /** Custom domain; undefined = auto from all conditions (stable across condition switches). */
   domain?: [number, number];
+  /**
+   * Custom domains of the comparison modes, in the units shown in the legend. Kept apart from `domain`
+   * (absolute values): a range chosen for fluxes must not clip log₂ fold changes.
+   */
+  compareDomains?: Partial<Record<Exclude<CompareMode, 'absolute'>, [number, number]>>;
   /** Output range for numeric channels (px or 0..1). */
   range?: [number, number];
   palette?: string;

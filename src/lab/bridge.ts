@@ -176,7 +176,14 @@ export interface ResultMappingChoice { width: boolean; color: 'magnitude' | 'sig
 
 function upsertMapping(mappings: VisualizationMapping[], m: Omit<VisualizationMapping, 'id'>): VisualizationMapping[] {
   const i = mappings.findIndex((x) => x.target === m.target && x.property === m.property);
-  if (i >= 0) return mappings.map((x, j) => (j === i ? { ...x, ...m, domain: undefined } : x));
+  if (i >= 0) {
+    return mappings.map((x, j) => {
+      if (j !== i) return x;
+      // a range chosen in the legend survives sending one more result of the same kind
+      const same = x.datasetId === m.datasetId && x.magnitude === m.magnitude;
+      return { ...x, ...m, domain: same ? x.domain : undefined, compareDomains: same ? x.compareDomains : undefined };
+    });
+  }
   return [...mappings, { ...m, id: `m_${Math.random().toString(36).slice(2, 9)}` }];
 }
 
@@ -225,7 +232,7 @@ export function importResultsToMap(results: SimulationResult[], file: string) {
       const ds = datasets.find((d) => d.id === m.datasetId);
       if (m.target !== 'reaction' || m.datasetId === FLUX_DS || ds?.columns.includes(col) || ds?.kind === 'comparison') return m;
       switched++;
-      return { ...m, datasetId: FLUX_DS, domain: undefined };
+      return { ...m, datasetId: FLUX_DS, domain: undefined, compareDomains: undefined };
     });
   }
   s.actions.commit(() => ({ datasets, conditions, mappings }));

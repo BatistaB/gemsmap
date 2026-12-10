@@ -27,16 +27,40 @@ export interface NodeVisual {
   value: number | null;
 }
 
+/** Which ends of the domain hide values beyond them ("≤ 0.5", "≥ 3" in the legend). */
+export type Clipped = { low: boolean; high: boolean };
+
 export type LegendItem =
-  | { kind: 'width'; title: string; domain: [number, number]; range: [number, number]; unit?: string }
-  | { kind: 'color'; title: string; domain: [number, number]; palette: string; diverging: boolean; unit?: string }
-  | { kind: 'radius'; title: string; domain: [number, number]; range: [number, number]; unit?: string }
+  | { kind: 'width'; title: string; domain: [number, number]; range: [number, number]; unit?: string; clipped?: Clipped }
+  | { kind: 'color'; title: string; domain: [number, number]; palette: string; diverging: boolean; center: number; unit?: string; clipped?: Clipped }
+  | { kind: 'radius'; title: string; domain: [number, number]; range: [number, number]; unit?: string; clipped?: Clipped }
   | { kind: 'conditions'; title: string; items: { name: string; color: string }[] };
+
+/** The value range of one mapping in the current comparison mode, in the units shown in the legend. */
+export interface MappingRange {
+  mappingId: string;
+  title: string;
+  property: VisualizationMapping['property'];
+  /** Range in use (chosen or automatic). */
+  domain: [number, number];
+  /** Smallest and largest value drawn on the map, over all conditions. */
+  data: [number, number];
+  diverging: boolean;
+  /** Value of the middle colour of a diverging scale (0, or 1 for fold changes). */
+  center: number;
+  /** True when the range was chosen by the user. */
+  custom: boolean;
+  /** Percentile scales rank the values, so they have no range to choose. */
+  editable: boolean;
+  unit?: string;
+}
 
 export interface Evaluated {
   reactions: Record<ID, ReactionVisual>;
   nodes: Record<ID, NodeVisual>;
   legend: LegendItem[];
+  /** One entry per active numeric mapping that has data on the map. */
+  ranges: MappingRange[];
 }
 
 const COMPARE_LABEL: Record<CompareMode, string> = {
@@ -112,7 +136,24 @@ type Tf = (v: number) => number;
 const transform = (s: ScaleType): Tf =>
   s === 'sqrt' ? (v) => Math.sign(v) * Math.sqrt(Math.abs(v)) : s === 'log' ? (v) => Math.sign(v) * Math.log10(1 + Math.abs(v)) : (v) => v;
 
-/** Build v -> t in [0,1]. */
+const extent = (vs: number[]): [number, number] => {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of vs) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  return [lo, hi];
+};
+
+/** The user's range for a mapping in a comparison mode (undefined = automatic; invalid ranges are ignored). */
+export function customRange(m: VisualizationMapping, compare: CompareMode): [number, number] | undefined {
+  const d = compare === 'absolute' ? m.domain : m.compareDomains?.[compare];
+  return d && Number.isFinite(d[0]) && Number.isFinite(d[1]) && d[0] < d[1] ? d : undefined;
+}
+
+/** Mapping patch that sets (or, with undefined, clears) the range of one comparison mode. */
+export function rangePatch(m: VisualizationMapping, compare: CompareMode, range: [number, number] | undefined): Partial<VisualizationMapping> {
+  return compare === 'absolute' ? { domain: range } : { compareDomains: { ...m.compareDomains, [compare]: range } };
+}
+
+/** Build v -> t in [0,1]; values outside the domain take the colour (or size) of its nearest end. */
 export function makeScale(values: number[], type: ScaleType, diverging: boolean, domain?: [number, number]) {
   const finite = values.filter(Number.isFinite);
   if (type === 'percentile') {
@@ -127,6 +168,11 @@ export function makeScale(values: number[], type: ScaleType, diverging: boolean,
     return { t: diverging ? (v: number) => 0.5 + Math.sign(v) * rank(Math.abs(v)) / 2 : rank, domain: dom };
   }
   const f = transform(type);
+  if (diverging && domain && domain[0] < 0 && domain[1] > 0) {
+    // each side has its own limit; zero keeps the middle colour
+    const fn = Math.abs(f(domain[0])) || 1, fp = f(domain[1]) || 1;
+    return { t: (v: number) => 0.5 + (v < 0 ? Math.max(-1, f(v) / fn) : Math.min(1, f(v) / fp)) / 2, domain };
+  }
   if (diverging) {
     const m = domain ? Math.max(Math.abs(domain[0]), Math.abs(domain[1])) : Math.max(1e-9, ...finite.map(Math.abs));
     const fm = f(m) || 1;
@@ -147,7 +193,7 @@ export function evaluate(
   style: StyleSettings,
   theme: Theme,
 ): Evaluated {
-  const out: Evaluated = { reactions: {}, nodes: {}, legend: [] };
+  const out: Evaluated = { reactions: {}, nodes: {}, legend: [], ranges: [] };
   const base = style.baseEdgeWidth;
   const glyphs = Object.values(doc.reactions);
   const nodes = Object.values(doc.nodes);
@@ -165,9 +211,21 @@ export function evaluate(
   const condsForDomain = compare === 'absolute' ? conditions.map((c) => c.id) : conditions.map((c) => c.id).filter((c) => c !== view.reference);
   let anyReactionData = false;
 
+  /** Register the range of a mapping (all values in legend units) and tell which ends clip data. */
+  const addRange = (m: VisualizationMapping, title: string, domain: [number, number], data: [number, number], diverging: boolean, center: number, unit?: string): Clipped => {
+    const editable = m.scale !== 'percentile';
+    const custom = editable && !!customRange(m, compare);
+    out.ranges.push({ mappingId: m.id, title, property: m.property, domain, data, diverging, center, custom, editable, unit });
+    const eps = 1e-9 * Math.max(1, Math.abs(domain[0]), Math.abs(domain[1]));
+    return { low: custom && data[0] < domain[0] - eps, high: custom && data[1] > domain[1] + eps };
+  };
+  /** A chosen range for magnitudes cannot start below zero. */
+  const magRange = (d: [number, number] | undefined): [number, number] | undefined => (d && d[0] < 0 ? [0, Math.max(-d[0], d[1])] : d);
+
   for (const m of active) {
     const ds = byId.get(m.datasetId);
     if (!ds || !ds.visible) continue;
+    const chosen = customRange(m, compare);
 
     if (m.target === 'reaction') {
       const valueOf = (g: ReactionGlyph, c: string) => compareValue(compare, glyphFlux(ds, g, c), glyphFlux(ds, g, view.reference));
@@ -181,7 +239,9 @@ export function evaluate(
 
       if (m.property === 'width' || m.property === 'opacity') {
         const mags = all.map((v) => Math.abs(v - center));
-        const sc = makeScale(mags, m.scale, false, m.domain ?? [0, Math.max(...mags)]);
+        const unit = compare === 'absolute' ? ds.unit : undefined;
+        const sc = makeScale(mags, m.scale, false, magRange(chosen) ?? [0, extent(mags)[1]]);
+        const clipped = addRange(m, title, sc.domain, extent(mags), false, 0, unit);
         const range = m.range ?? (m.property === 'width' ? [base * 0.5, base * 7] : [0.15, 1]);
         for (const g of glyphs) {
           const v = valueOf(g, view.activeCondition);
@@ -191,22 +251,27 @@ export function evaluate(
           if (m.property === 'width') rv.width = range[0] + t * (range[1] - range[0]);
           else rv.opacity = range[0] + t * (range[1] - range[0]);
         }
-        if (m.property === 'width') out.legend.push({ kind: 'width', title, domain: sc.domain, range: range as [number, number], unit: compare === 'absolute' ? ds.unit : undefined });
+        if (m.property === 'width') out.legend.push({ kind: 'width', title, domain: sc.domain, range: range as [number, number], unit, clipped });
       } else if (m.property === 'color') {
         // Arrow direction already encodes the sign, so absolute flux defaults to |v| on a
         // sequential palette; comparisons (and "signed" mappings) use a diverging one.
         const useMag = compare === 'absolute' && m.magnitude;
         const diverging = !useMag && (compare !== 'absolute' || hasNeg);
         const tf = (v: number) => (useMag ? Math.abs(v) : v - center);
-        const sc = makeScale(all.map(tf), m.scale, diverging, m.domain ?? (useMag ? [0, Math.max(...all.map(Math.abs))] : undefined));
+        const vals = all.map(tf);
+        const sc = makeScale(vals, m.scale, diverging, useMag ? magRange(chosen) ?? [0, extent(vals)[1]] : chosen && [chosen[0] - center, chosen[1] - center]);
         const pal = getPalette(m.palette ?? (diverging ? 'blue-red' : 'viridis'));
         for (const g of glyphs) {
           const v = valueOf(g, view.activeCondition);
           if (v == null) continue;
           out.reactions[g.id].color = samplePalette(pal, sc.t(tf(v)));
         }
-        if (useMag) out.legend.push({ kind: 'color', title: `|${title}|`, domain: sc.domain, palette: pal.id, diverging: false, unit: ds.unit });
-        else out.legend.push({ kind: 'color', title, domain: [sc.domain[0] + center, sc.domain[1] + center], palette: pal.id, diverging, unit: compare === 'absolute' ? ds.unit : undefined });
+        const shift = useMag ? 0 : center;
+        const shown: [number, number] = [sc.domain[0] + shift, sc.domain[1] + shift];
+        const name = useMag ? `|${title}|` : title;
+        const unit = compare === 'absolute' ? ds.unit : undefined;
+        const clipped = addRange(m, name, shown, useMag ? extent(vals) : extent(all), diverging, shift, unit);
+        out.legend.push({ kind: 'color', title: name, domain: shown, palette: pal.id, diverging, center: shift, unit, clipped });
       } else if (m.property === 'label') {
         for (const g of glyphs) {
           const v = valueOf(g, view.activeCondition);
@@ -231,7 +296,8 @@ export function evaluate(
       const center = compare === 'foldchange' ? 1 : 0;
       if (m.property === 'radius' || m.property === 'opacity') {
         const mags = all.map((v) => Math.abs(v - center));
-        const sc = makeScale(mags, m.scale, false, m.domain ?? [0, Math.max(...mags)]);
+        const sc = makeScale(mags, m.scale, false, magRange(chosen) ?? [0, extent(mags)[1]]);
+        const clipped = addRange(m, title, sc.domain, extent(mags), false, 0, ds.unit);
         const range = m.range ?? (m.property === 'radius' ? [style.nodeRadius * 0.6, style.nodeRadius * 2.4] : [0.2, 1]);
         for (const n of nodes) {
           const v = valueOf(n.metaboliteId, view.activeCondition);
@@ -241,10 +307,10 @@ export function evaluate(
           else out.nodes[n.id].opacity = range[0] + t * (range[1] - range[0]);
           out.nodes[n.id].value = v;
         }
-        if (m.property === 'radius') out.legend.push({ kind: 'radius', title, domain: sc.domain, range: range as [number, number], unit: ds.unit });
+        if (m.property === 'radius') out.legend.push({ kind: 'radius', title, domain: sc.domain, range: range as [number, number], unit: ds.unit, clipped });
       } else if (m.property === 'fill') {
         const diverging = compare !== 'absolute' || all.some((v) => v < 0);
-        const sc = makeScale(all.map((v) => v - center), m.scale, diverging, m.domain);
+        const sc = makeScale(all.map((v) => v - center), m.scale, diverging, chosen && [chosen[0] - center, chosen[1] - center]);
         const pal = getPalette(m.palette ?? (diverging ? 'purple-orange' : 'plasma'));
         for (const n of nodes) {
           const v = valueOf(n.metaboliteId, view.activeCondition);
@@ -252,7 +318,9 @@ export function evaluate(
           out.nodes[n.id].fill = samplePalette(pal, sc.t(v - center));
           out.nodes[n.id].value = v;
         }
-        out.legend.push({ kind: 'color', title, domain: [sc.domain[0] + center, sc.domain[1] + center], palette: pal.id, diverging, unit: ds.unit });
+        const shown: [number, number] = [sc.domain[0] + center, sc.domain[1] + center];
+        const clipped = addRange(m, title, shown, extent(all), diverging, center, ds.unit);
+        out.legend.push({ kind: 'color', title, domain: shown, palette: pal.id, diverging, center, unit: ds.unit, clipped });
       }
     }
   }

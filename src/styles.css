@@ -394,3 +394,5 @@ textarea.input { min-height: 3.375rem; resize: vertical; }
 /* start-up banner (store/recovery.tsx) */
 .start-banner { position: fixed; left: 50%; top: 5.75rem; transform: translateX(-50%); z-index: 250; display: flex; flex-direction: column; gap: 0.5rem; width: min(40rem, calc(100vw - 2rem)); padding: 0.875rem 1rem; border-radius: 0.75rem; background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow); font-size: 0.8125rem; }
 .start-banner .sb-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.range-editor { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+.range-editor + .range-editor { border-top: 1px solid var(--line); }

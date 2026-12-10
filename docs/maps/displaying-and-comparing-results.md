@@ -73,6 +73,16 @@ All built-in palettes are chosen to be colour-blind safe.
 - **Zero flux** (|v| < 10⁻⁹) is drawn thin and grey, without an arrowhead.
 - **Domains are computed across all conditions**, so switching condition never silently rescales the map: the same width means the same flux in every condition.
 
+### Choosing the minimum and maximum of a scale
+
+By default a scale covers all the values on the map, so one very large flux can leave every other arrow in almost the same colour. To choose the range, click the **legend** and edit **min** and **max** under *Value ranges* in the inspector (the same fields are in *Data → Map data → visual*, inside each mapping's *Scale*). Press ++enter++ or leave the field to apply; **Auto** returns to the range of the data.
+
+- Values beyond the range take the colour (or the width or size) of its nearest end. With a maximum of 3, every flux above 3 looks like 3.
+- The legend marks an end that hides values: **≥ 3**, **≤ 0.5**. The smallest and largest values on the map stay visible in the inspector.
+- The chosen range is the same for every condition, and is kept apart for each comparison mode, so a range for fluxes never clips fold changes.
+- Scales for signed values and comparisons are centred on zero (1 for fold changes). *Symmetric* uses the same limit on both sides; untick it to set each side on its own.
+- Percentile scales rank the values and have no range to choose.
+
 ## Comparing conditions
 
 The bottom bar selects the **active condition** (click a chip, or ++bracket-left++ / ++bracket-right++) and the **comparison mode**:
@@ -110,7 +120,7 @@ The plot inspector sets the type, dataset, title, font size and size; drag the h
 
 ## Legend and animation
 
-- The **legend** is generated from the active mappings (widths, colour scales, conditions) and can be resized by dragging a corner; *Legend* in the figure settings shows or hides it.
+- The **legend** is generated from the active mappings (widths, colour scales, conditions) and can be resized by dragging a corner; select it to [choose the minimum and maximum](#choosing-the-minimum-and-maximum-of-a-scale) of each scale; *Legend* in the figure settings shows or hides it.
 - ▶ in the bottom bar **plays through the conditions**: loop, ping-pong or once, at 0.5–3 s per step. With more than two conditions that all have a time, a timeline slider appears.
 - **Flux particles** (the dots button) animate flow along arrows for presentations; they are not exported.
 - For an animation file, see [GIF export](saving-and-exporting.md#animated-gif).

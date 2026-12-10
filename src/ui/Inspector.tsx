@@ -12,6 +12,7 @@ import type { LabelMode, LabelPos, NodeGlyph, PathwayGroup, PlotGlyph, PlotType,
 import { Icon } from './icons';
 import { CollapsedInspector, ParticipantPicker } from './InspectorParts';
 import { InspectInModelButton } from '../lab/ui/MapLink';
+import { MappingRanges } from './RangeEditor';
 import { ReactionChip } from './ReactionChip';
 import { TemplateSlotSection } from './TemplateMapping';
 import { ResizeHandle, usePanelWidth } from './Resizer';
@@ -336,6 +337,10 @@ function LegendInspector() {
           <input type="range" min={40} max={300} step={5} value={Math.round((legend.scale ?? 1) * 100)} onChange={(e) => A().commit((s) => ({ doc: { ...s.doc, legend: { ...s.doc.legend, scale: +e.target.value / 100 } } }))} />
         </Field>
         <div className="muted small">Or drag a corner of the selected legend.</div>
+      </div>
+      <div className="section">
+        <div className="section-title">Value ranges</div>
+        <MappingRanges />
       </div>
     </>
   );

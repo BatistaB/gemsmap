@@ -1,11 +1,16 @@
 import { fmt } from '../data/stats';
-import type { LegendItem } from '../viz/evaluate';
+import type { Clipped, LegendItem } from '../viz/evaluate';
 import { getPalette, samplePalette } from '../viz/palettes';
 import type { Theme } from '../viz/presets';
 import type { LegendGlyph } from '../viz/types';
 
 /** Natural (unscaled) width of the legend box, padding included. */
 export const LEGEND_W = 166;
+
+/** Labels of the two ends of a scale; "≤" / "≥" tell the reader that values beyond the end share its colour or size. */
+export function endLabels(domain: [number, number], clipped?: Clipped): [string, string] {
+  return [`${clipped?.low ? '≤ ' : ''}${fmt(domain[0])}`, `${clipped?.high ? '≥ ' : ''}${fmt(domain[1])}`];
+}
 
 export function Legend({ legend, pos, items, theme, selected }: { legend: LegendGlyph; pos: { x: number; y: number }; items: LegendItem[]; theme: Theme; selected: boolean }) {
   if (!legend.visible || !items.length) return null;
@@ -30,6 +35,7 @@ export function Legend({ legend, pos, items, theme, selected }: { legend: Legend
       y += 20 + Math.ceil(it.items.length / 2) * 13 + 8;
     } else if (it.kind === 'width') {
       const vals = [it.domain[0], (it.domain[0] + it.domain[1]) / 2, it.domain[1]];
+      const ends = endLabels(it.domain, it.clipped);
       blocks.push(
         <g key={i}>
           {title}
@@ -39,7 +45,7 @@ export function Legend({ legend, pos, items, theme, selected }: { legend: Legend
             return (
               <g key={j} transform={`translate(0,${y0 + 20 + j * 13})`}>
                 <line x1={0} x2={46} y1={0} y2={0} stroke={theme.edge} strokeWidth={sw} />
-                <text x={54} y={3} fontSize={8.5} fill={theme.text}>{fmt(v, 2)}</text>
+                <text x={54} y={3} fontSize={8.5} fill={theme.text}>{j === 0 ? ends[0] : j === 2 ? ends[1] : fmt(v)}</text>
               </g>
             );
           })}
@@ -57,7 +63,7 @@ export function Legend({ legend, pos, items, theme, selected }: { legend: Legend
             return (
               <g key={j} transform={`translate(${12 + j * 42},${y0 + 36})`}>
                 <circle r={r} fill={theme.nodeFill} opacity={0.85} />
-                <text y={22} fontSize={8} textAnchor="middle" fill={theme.text}>{fmt(v, 2)}</text>
+                <text y={22} fontSize={8} textAnchor="middle" fill={theme.text}>{j === 2 ? endLabels(it.domain, it.clipped)[1] : fmt(v, 2)}</text>
               </g>
             );
           })}
@@ -68,15 +74,16 @@ export function Legend({ legend, pos, items, theme, selected }: { legend: Legend
       const pal = getPalette(it.palette);
       const n = 24;
       const bw = 120 / n;
+      const [loText, hiText] = endLabels(it.domain, it.clipped);
       blocks.push(
         <g key={i}>
           {title}
           {Array.from({ length: n }, (_, j) => (
             <rect key={j} x={j * bw} y={y0 + 15} width={bw + 0.3} height={9} fill={samplePalette(pal, (j + 0.5) / n)} />
           ))}
-          <text x={0} y={y0 + 34} fontSize={8} fill={theme.text}>{fmt(it.domain[0], 2)}</text>
-          {it.diverging && <text x={60} y={y0 + 34} fontSize={8} textAnchor="middle" fill={theme.text}>{fmt((it.domain[0] + it.domain[1]) / 2, 2)}</text>}
-          <text x={120} y={y0 + 34} fontSize={8} textAnchor="end" fill={theme.text}>{fmt(it.domain[1], 2)}</text>
+          <text x={0} y={y0 + 34} fontSize={8} fill={theme.text}>{loText}</text>
+          {it.diverging && <text x={60} y={y0 + 34} fontSize={8} textAnchor="middle" fill={theme.text}>{fmt(it.center)}</text>}
+          <text x={120} y={y0 + 34} fontSize={8} textAnchor="end" fill={theme.text}>{hiText}</text>
         </g>,
       );
       y += 44;

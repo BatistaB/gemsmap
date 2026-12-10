@@ -69,7 +69,7 @@ function tweenEv(a: Evaluated, b: Evaluated, t: number): Evaluated {
     if (!x || !y) { nodes[id] = (t < 0.5 ? x : y) ?? x ?? y; continue; }
     nodes[id] = { r: lerp(x.r, y.r, t), fill: lerpColor(x.fill, y.fill, t), opacity: lerp(x.opacity, y.opacity, t), value: t < 0.5 ? x.value : y.value };
   }
-  return { reactions, nodes, legend: t < 0.5 ? a.legend : b.legend };
+  return { reactions, nodes, legend: t < 0.5 ? a.legend : b.legend, ranges: a.ranges };
 }
 
 // ------------------------------------------------------------------ off-screen rendering
