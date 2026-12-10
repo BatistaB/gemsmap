@@ -20,13 +20,14 @@ authors:
     given-names: "André"
     orcid: "https://orcid.org/0000-0001-9304-3998"
     affiliation: "University of Campinas (UNICAMP), Campinas, Brazil"
-version: 0.3.0
-date-released: 2026-11-19
-doi: 10.5281/zenodo.24383709
+version: 0.4.0
+date-released: 2026-12-10
+# 0.4.0 is an app update with no Zenodo record of its own: the concept DOI (all versions); 0.3.0 is the article version
+doi: 10.5281/zenodo.24383708
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24383709
-    description: "GEMsMAP 0.3.0 on Zenodo"
+    description: "GEMsMAP 0.3.0 on Zenodo (the version described in the article)"
   - type: doi
     value: 10.5281/zenodo.24383708
     description: "All versions of GEMsMAP on Zenodo (concept DOI, resolves to the newest)"
