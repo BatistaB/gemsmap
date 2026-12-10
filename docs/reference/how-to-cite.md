@@ -4,13 +4,13 @@ If GEMsMAP helped your work, please cite it, so that others can find it and repe
 
 | What | Cite it for | Identifier |
 | --- | --- | --- |
-| **The software**, in the version you used | The exact program behind your results and figures. This documentation is part of it. | A DOI for each version, from Zenodo: 0.3.0 is [doi:10.5281/zenodo.24383709](https://doi.org/10.5281/zenodo.24383709) |
+| **The software**, in the version you used | The exact program behind your results and figures. This documentation is part of it. | A DOI for each version, from Zenodo: 0.4.0 is [doi:10.5281/zenodo.25051364](https://doi.org/10.5281/zenodo.25051364) |
 | **The article** that describes GEMsMAP | The method and its design | The journal DOI <span class="gm-badge planned">In preparation</span> |
 
 When both exist, cite both: the article where you introduce the tool, and the software version in your methods.
 
 !!! info "Where this stands today"
-    GEMsMAP 0.3.0, the version described in the article, is archived on Zenodo as [doi:10.5281/zenodo.24383709](https://doi.org/10.5281/zenodo.24383709). The article is in preparation; this page will give its DOI when it is published.
+    The newest version, 0.4.0, is archived on Zenodo as [doi:10.5281/zenodo.25051364](https://doi.org/10.5281/zenodo.25051364). The version described in the article is 0.3.0, [doi:10.5281/zenodo.24383709](https://doi.org/10.5281/zenodo.24383709). The article is in preparation; this page will give its DOI when it is published.
 
 ## Cite the software
 
@@ -18,24 +18,25 @@ Each released version of GEMsMAP is archived on [Zenodo](https://zenodo.org), an
 
 | Version | DOI |
 | --- | --- |
+| 0.4.0 (10 December 2026) | [10.5281/zenodo.25051364](https://doi.org/10.5281/zenodo.25051364) |
 | 0.3.0 (19 November 2026), the version described in the article | [10.5281/zenodo.24383709](https://doi.org/10.5281/zenodo.24383709) |
 | All versions (concept DOI, resolves to the newest) | [10.5281/zenodo.24383708](https://doi.org/10.5281/zenodo.24383708) |
 
-The [Zenodo record](https://doi.org/10.5281/zenodo.24383708) lists every version with its own DOI; use it when you ran a later version.
+The [Zenodo record](https://doi.org/10.5281/zenodo.24383708) lists every version with its own DOI; use it when your version is not in this table.
 
-Fill in your version (see [below](#find-the-version-you-used)):
+This is the reference for 0.4.0. If you used another version (see [below](#find-the-version-you-used)), change the version number and the DOI:
 
-> Batista B, de Carvalho LM, Damasio A (2026). *GEMsMAP: integrating constraint-based modeling, metabolic visualization and identity-aware pathway templates*. Version 0.3.0. Zenodo. [doi:10.5281/zenodo.24383709](https://doi.org/10.5281/zenodo.24383709)
+> Batista B, de Carvalho LM, Damasio A (2026). *GEMsMAP: integrating constraint-based modeling, metabolic visualization and identity-aware pathway templates*. Version 0.4.0. Zenodo. [doi:10.5281/zenodo.25051364](https://doi.org/10.5281/zenodo.25051364)
 
 ```bibtex
 @software{gemsmap,
   author  = {Batista, Bruno and de Carvalho, Lucas Miguel and Damasio, André},
   title   = {{GEMsMAP}: integrating constraint-based modeling, metabolic visualization and identity-aware pathway templates},
-  version = {0.3.0},
+  version = {0.4.0},
   year    = {2026},
   publisher = {Zenodo},
-  doi     = {10.5281/zenodo.24383709},
-  url     = {https://doi.org/10.5281/zenodo.24383709},
+  doi     = {10.5281/zenodo.25051364},
+  url     = {https://doi.org/10.5281/zenodo.25051364},
 }
 ```
 
@@ -55,7 +56,7 @@ To point a reader to one page, give its address and the date you read it, becaus
 
 ## Find the version you used
 
-- In a terminal, `gemsmap --version` prints the version, for example `GEMsMAP 0.3.0`.
+- In a terminal, `gemsmap --version` prints the version, for example `GEMsMAP 0.4.0`.
 - In COBRAGUI, the version is shown at the right of the status bar. Click it, then *Copy diagnostics*, to copy it together with the versions of Python and COBRApy and the solvers that are installed.
 - Each result records the model checksum, the model state, the medium, the objective, the method and its parameters, and the solver. Report these with the version in your methods, so that the analysis can be repeated.
 

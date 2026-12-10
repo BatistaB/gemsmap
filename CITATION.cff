@@ -22,9 +22,11 @@ authors:
     affiliation: "University of Campinas (UNICAMP), Campinas, Brazil"
 version: 0.4.0
 date-released: 2026-12-10
-# 0.4.0 is an app update with no Zenodo record of its own: the concept DOI (all versions); 0.3.0 is the article version
-doi: 10.5281/zenodo.24383708
+doi: 10.5281/zenodo.25051364
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25051364
+    description: "GEMsMAP 0.4.0 on Zenodo"
   - type: doi
     value: 10.5281/zenodo.24383709
     description: "GEMsMAP 0.3.0 on Zenodo (the version described in the article)"
